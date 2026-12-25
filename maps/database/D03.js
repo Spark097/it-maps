@@ -19,7 +19,7 @@ defineLesson("database", "D03", {
     { name: "估错行数，选错做法", hint: "以为 2 行，其实 100 万行", steps: [
       { at: "server, plan", label: "场景：批处理突然变慢", text: "昨晚同步导入了 100 万个订单，今天的报表从 1 分钟变成几小时。SQL 没改过。②–④ 看原因，⑤ 是修法。" },
       { go: "server>plan", label: "照旧的统计来估", text: "表的行数统计还是导入之前收集的，优化器以为只有 2 行，于是选了嵌套循环。", set: { plan: "估计 2 行" } },
-      { go: "server>table", label: "实际有 100 万行", text: "取出来才发现有 100 万行，但做法已经定了。", set: { table: "实际 100 万行" } },
+      { go: "server>table", label: "实际有 100 万行", text: "取出来才发现有 100 万行。新版 Oracle 有时能在执行中途换成哈希连接，但不是每种计划都能换，这里假设没换成。", set: { table: "实际 100 万行" } },
       { go: "server>index", label: "找 100 万次", text: "一次很快，乘以 100 万就很慢。嵌套循环的时间几乎和外面的行数成正比。" },
       { at: "server, plan", label: "修：更新统计信息", text: "这一步是修法。大批导入之后，用 DBMS_STATS 重新收集这张表的统计。优化器知道有 100 万行，就会改用哈希连接。", set: { plan: "估计 100 万行" } }
     ] }
@@ -82,6 +82,8 @@ for (Order o : orders) output(o, m.get(o.customerId));  // 大表读一遍
 
 开头那张报表就是这样：变的是数据量，统计信息没跟上。
 
+Oracle 12c 起有**自适应计划**，默认打开：执行时发现行数超过预想，可以当场从嵌套循环换成哈希连接。所以这个问题比以前少了，但它只能换计划里事先准备好的部分，连接顺序估错了救不回来，统计信息还是要准。
+
 ## 用到工作里
 
 多表 SQL 慢，看执行计划时先找这一处：**估计行数（E-Rows）和实际行数（A-Rows）差很多的那一步**。从那一步往后，选择都可能是错的。
@@ -103,6 +105,7 @@ for (Order o : orders) output(o, m.get(o.customerId));  // 大表读一遍
 `,
   terms: { "驱动表": "嵌套循环里外面那张表，先取它的行。", "哈希表": "按键直接找到值的结构，Java 的 HashMap 就是一种。", "优化器": "决定执行计划的部分，比较各种做法的估计代价。", "统计信息": "事先收集的行数、不同值个数、分布等，用来估计。" },
   sources: [
+    ["Oracle 19c SQL Tuning Guide：Query Optimizer Concepts（自适应计划）", "https://docs.oracle.com/en/database/oracle/oracle-database/19/tgsql/query-optimizer-concepts.html"],
     ["Oracle 19c SQL Tuning Guide：Joins（两种连接的适用条件、哈希表放在 PGA、放不下时用临时空间）", "https://docs.oracle.com/en/database/oracle/oracle-database/19/tgsql/joins.html"]
   ]
 });

@@ -88,7 +88,7 @@ SELECT order_id, created_at FROM orders WHERE customer_id = ?
 | TRUNC(created_at) = … | 索引里是原值 | 改成范围 |
 | 字符列 = 1001（没加引号） | 数据库悄悄把列转成数字，等于对列做了计算 | 类型写对：'1001' |
 | LIKE '%100' | 目录按开头排，不知道开头没法找 | 尽量写成 '100%' |
-| 索引是 (a, b)，只查 b | 先按 a 排，再按 b 排 | 调整列的顺序，或另建索引 |
+| 索引是 (a, b)，只查 b | 先按 a 排，再按 b 排（a 的值种类很少时，Oracle 可能用跳跃扫描，但效率通常不如正经的索引） | 调整列的顺序，或另建索引 |
 
 第二行最隐蔽：SQL 看着完全正常。执行计划的谓词部分出现 TO_NUMBER(列名)，就是它。
 
@@ -108,6 +108,7 @@ SELECT order_id, created_at FROM orders WHERE customer_id = ?
 `,
   terms: { "rowid": "一行的物理地址：哪个文件、哪个块、第几行。", "回表": "从索引拿到 rowid 后，再去表里取整行。", "全表扫描": "从头到尾读整张表，一次连着读多个块。", "选择性": "符合条件的行占的比例。比例越小，越适合走索引。", "clustering factor": "描述索引顺序和表里存放顺序有多一致的统计值。越接近表的块数，回表越便宜。" },
   sources: [
+    ["Oracle Performance Tuning Guide：Index Skip Scans", "https://docs.oracle.com/cd/E25178_01/server.1111/e16638/optimops.htm"],
     ["Oracle 19c SQL Tuning Guide：Optimizer Access Paths（全表扫描的理由、rowid、索引范围扫描）", "https://docs.oracle.com/en/database/oracle/oracle-database/19/tgsql/optimizer-access-paths.html"],
     ["Oracle Performance Tuning Guide：The Query Optimizer（按块而不是按行估算、clustering factor）", "https://docs.oracle.com/cd/B14117_01/server.101/b10752/optimops.htm"]
   ]

@@ -81,6 +81,14 @@ WHERE 条件也会重新看。只剩最后 1 件时，这一点决定了会不�
 
 这是 Oracle 默认隔离级别（读已提交）下的规则。改成可串行化（SERIALIZABLE）后，同样的情况会直接报 ORA-08177，让你整个重来。
 
+在 PostgreSQL 16 上实际跑的结果（Oracle 装不了，但这两条规则和 Oracle 文档写的一致）：
+
+~~~
+ 库存 10，两人同时 qty = qty - 1            →  最后是 8
+ 库存 1，两人同时扣，带 AND qty >= 1        →  后一个 UPDATE 0，最后是 0
+ 库存 10，两边都先查出 10，再各自写回 9     →  最后是 9，少扣一次
+~~~
+
 ## 第三步：锁救不了 Java 里的旧值
 
 [[flow:2]]
@@ -132,6 +140,7 @@ A 锁了商品 1 等商品 2，B 锁了商品 2 等商品 1，谁也等不到。
 `,
   terms: { "行锁": "改一行时加的锁，提交或回滚才放开。", "读一致性": "一条查询看到的所有数据都属于同一个时刻。", "丢失更新": "两方都用旧值算同一行，后写的盖掉先写的。", "写偏斜": "两方看了同样的数据，各改不同的行，合起来破坏了规则。" },
   sources: [
+    ["Oracle Administrator’s Guide：Managing Undo（undo 不够时报 snapshot too old）", "https://docs.oracle.com/en/database/oracle/oracle-database/26/admin/managing-undo.html"],
     ["Oracle Concepts：Data Concurrency and Consistency（读一致性、等锁后不再符合条件则更新 0 行、死锁只撤销一条语句）", "https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html"]
   ]
 });
