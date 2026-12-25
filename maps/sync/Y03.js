@@ -82,7 +82,7 @@ public void create(Order o) {
 
 自己写搬运任务时注意：
 
-- 部署了多台机器，会同时取到同一行。Oracle 里用 SELECT … FOR UPDATE SKIP LOCKED，每台各取各的。
+- 部署了多台机器，会同时取到同一行。Oracle 里用 SELECT … FOR UPDATE SKIP LOCKED，跳过别人锁住的行，每台各取各的。代价是发出去的顺序不再有保证，怎么处理见 Y04。
 - 已发送的要定期清理，不然表越来越大，查询越来越慢。
 - 监控「最老的一条未发送消息是多久以前的」。这个数一直变大，就是搬运停了。
 
@@ -96,6 +96,7 @@ public void create(Order o) {
 `,
   terms: { "双写": "一次操作要写两个互不相干的系统。", "outbox": "待发消息表，和业务表在同一个数据库。", "至少一次": "消息不会漏，但可能收到多次。", "两阶段提交": "先问大家能不能提交，都说能再一起提交。需要各方都支持。" },
   sources: [
+    ["Oracle Development Guide：Explicitly Acquiring Row Locks（SKIP LOCKED）", "https://docs.oracle.com/en/database/oracle/oracle-database/26/adfns/sql-processing-for-application-developers.html"],
     ["microservices.io：Transactional outbox", "https://microservices.io/patterns/data/transactional-outbox.html"]
   ]
 });

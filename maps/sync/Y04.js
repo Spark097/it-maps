@@ -85,6 +85,8 @@ UPDATE customer_copy
  下一次    只取 10:00:05 以后的，甲的 10:00:00 永远取不到
 ~~~
 
+在 PostgreSQL 16 上照这个顺序跑过一遍：同步时看到 0 行，下次取增量还是 0 行，而表里明明有 1 行。
+
 简单的补法：每次往回多取几分钟，重复的靠 MERGE 或去重处理掉。但是，比这几分钟更长的事务还是会漏，所以仍然要对账。
 
 ## 小结
@@ -95,7 +97,7 @@ UPDATE customer_copy
 `,
   terms: { "版本号": "每改一次就加 1 的数字，用来判断谁更新。", "分区": "Kafka 把一个主题分成几份，只保证每份内部的顺序。", "对账": "拿两边的数据来比，找出不一致。" },
   sources: [
-    ["Apache Kafka：Introduction（同一分区内按写入顺序读取，相同键进同一分区）", "https://kafka.apache.org/intro"],
+    ["Apache Kafka：Introduction（同一分区内按写入顺序读取，相同键进同一分区）", "https://kafka.apache.org/intro/"],
     ["microservices.io：Transactional outbox（消息顺序）", "https://microservices.io/patterns/data/transactional-outbox.html"]
   ]
 });
