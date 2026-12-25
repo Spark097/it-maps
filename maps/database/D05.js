@@ -20,7 +20,7 @@ defineLesson("database", "D05", {
     ] },
     { name: "先查出来，在 Java 里减，再写回", hint: "锁也救不了：丢失更新", steps: [
       { at: "sa, sb, buf", label: "场景：读、算、写分开", text: "库存 10。两个请求都先 SELECT 出 10，在 Java 里减 1，再执行 SET qty = 9。期望 8，实际 9。②–⑤ 看原因，⑥ 是修法。", set: { buf: "qty = 10" } },
-      { go: "server>sa", label: "A 读到 10", text: "A 的 Java 变量里现在是 10。", set: {} },
+      { go: "server>sa", label: "A 读到 10", text: "A 的 Java 变量里现在是 10。" },
       { go: "server>sb", label: "B 也读到 10", text: "SELECT 不加锁，所以 B 也马上读到 10。" },
       { go: "sa>server", label: "A 写 9，提交", text: "执行的是 SET qty = 9。", set: { buf: "qty = 9" } },
       { go: "sb>server", label: "B 也写 9", text: "B 的 SQL 里写死了 9，是用旧的 10 算的。数据库只看到「改成 9」，不知道你原来想减 1。A 的那次被盖掉了。", set: { buf: "qty = 9（少扣 1）" } },

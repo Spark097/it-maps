@@ -31,7 +31,7 @@ button { font: inherit; cursor: pointer; }
 .cols { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(360px, 1fr); }
 .stage { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 16px 20px; border-right: 1px solid var(--line); }
 #map { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
-.text { background: #fff; padding: 28px 34px 80px; min-width: 0; }
+.text { background: #fff; padding: 28px 34px 80px; min-width: 0; overflow-wrap: anywhere; }
 .text > * { max-width: 660px; }
 .text h1 { font-size: 25px; line-height: 1.4; margin-bottom: 14px; }
 .text h2 { font-size: 19px; margin: 34px 0 10px; }
