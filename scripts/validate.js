@@ -55,6 +55,7 @@ for (const m of INDEX) {
     const used = new Set([...L.body.matchAll(/\[\[flow:(\d+)\]\]/g)].map((x) => +x[1]));
     used.forEach((n) => { if (!L.flows[n]) fails.push(`${id}：[[flow:${n}]] 不存在`); });
     if (!L.body.includes("**想一想：**")) fails.push(`${id}：缺自测题`);
+    if ((L.body.match(/^### 练习 \d/gm) || []).length < 3) fails.push(`${id}：「## 练习」不到 3 道`);
     if (!L.body.includes("只讲一件事")) warns.push(`${id}：开头没说「只讲一件事」`);
     L.flows.forEach((f, fi) => {
       nFlow++;

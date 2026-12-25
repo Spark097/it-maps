@@ -1,16 +1,17 @@
 # 待办
 
-17 课已写完。以后只在学习中发现看不懂的地方时修改。
+17 课已写完，做过一次事实核查（2026-12-25），每课有 3 道练习。以后只在学习中发现看不懂的地方时修改。
+
+## 核查时改掉的
+
+- S02：原来的日志写法搜不到「Creating new transaction」，改成 interceptor 的 TRACE，关键字是 Getting transaction for（对照 Spring 6.2 源码）。
+- S03：原例子 50 个请求只会等 8 秒，不会报错，改成 300 个。
+- D03：补上 12c 起的自适应计划，不再说「做法定了就不能换」。
+- D02：补上跳跃扫描。Y03：补上多台搬运会打乱顺序。
 
 ## 还没核实的
 
-- [ ] Oracle 的行为没有在真实的库上跑过，依据是官方文档。最值得自己试的是 D05：开两个会话，看等锁后更新 0 行。
-- [ ] Spring 的行为没有实际运行，依据是官方文档。只有 S03、S04 里标了「实测」的数字是用 JDK 21 跑的。
-- [ ] 下面几个依据链接没有打开核对过：
-  - S01 DispatcherServlet
-  - S04 Java 21 ExecutorService
-  - Y01 SocketTimeoutException、MDN 504
-  - Y04 Kafka Introduction
-  - W03 Spring Security CSRF
-  - W04 OWASP Authorization
-- [ ] 正文里这几点是通用知识，没有单独找官方出处：D05 的 ORA-01555，Y03 的 SKIP LOCKED，W03 的登录后换会话编号。
+- [ ] Oracle 没有在真实的库上跑过，依据是官方文档。D05、Y02、Y04 里标明 PostgreSQL 的结果是实际跑的。
+- [ ] Spring 没有实际运行，依据是官方文档和源码。S03、S04 标了「实测」的数字是用 JDK 21 跑的。
+- [ ] Y01 的两个依据链接（SocketTimeoutException、MDN 504）、S01 的 DispatcherServlet 没有打开核对过。
+- [ ] 练习的答案是照课文推出来的，没有逐题找出处。其中 D01 练习 3 有 Oracle 文档，S04 练习 1 用 JDK 21 跑过（主线程和工作线程各干了一半）。

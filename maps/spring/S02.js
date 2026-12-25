@@ -114,6 +114,67 @@ logging.level.org.springframework.transaction.interceptor=TRACE
 
 也可以在方法里打印 TransactionSynchronizationManager.isActualTransactionActive()，是 false 就说明没开。
 
+## 练习
+
+先自己想，再点开看答案。
+
+### 练习 1
+
+代码：
+
+~~~
+@Service
+public class OrderService {
+    @Transactional
+    public void createAll(List<Order> list) {
+        for (Order o : list) createOne(o);
+    }
+    @Transactional(propagation = REQUIRES_NEW)
+    public void createOne(Order o) { ... }
+}
+~~~
+
+想要的效果是每个订单各自一个事务，一个失败不影响别的。Controller 调用 createAll。
+
+**想一想：** 实际有几个事务？第 5 个订单抛异常，前 4 个还在吗？
+
+> 只有一个事务，前 4 个也会回滚。createAll 经过了代理，开了事务；里面的 createOne 是自己调自己，REQUIRES_NEW 没人看见，就在同一个事务里跑。这里不是「没有事务」，而是「事务比你想的大」。把 createOne 移到另一个 Bean，并且在循环里 catch 每个订单的异常。
+
+### 练习 2
+
+代码：
+
+~~~
+@Transactional
+public void importFile(Path p) throws IOException {
+    orderMapper.insert(header);
+    readLines(p);          // 抛出 IOException
+}
+~~~
+
+**想一想：** header 那一行会留在数据库里吗？
+
+> 会。IOException 是受检异常，默认不回滚，代理会照常提交，再把异常抛出去。所以你会看到「报错了，数据却在」。加上 rollbackFor = Exception.class。如果抛的是 IllegalStateException 这类运行时异常，默认就会回滚。
+
+### 练习 3
+
+A 和 B 是两个 Bean，方法上都是默认的 @Transactional：
+
+~~~
+// A
+@Transactional
+public void main() {
+    orderMapper.insert(o);
+    try { b.sub(); } catch (RuntimeException e) { log.warn("忽略"); }
+}
+~~~
+
+b.sub() 抛了 RuntimeException，被 A catch 住了。
+
+**想一想：** 订单能保存吗？
+
+> 不能。会报 UnexpectedRollbackException，全部回滚。b.sub() 经过了 B 的代理，异常从那里出来时，这个共用的事务已经被标成「只能回滚」。A 再 catch 也没用。如果 sub 是 A 自己的方法，没经过代理，catch 住反而能保存。真想忽略失败，让 sub 用 REQUIRES_NEW，并注意它要多占一个连接。
+
 ## 小结
 
 | 失效原因 | 修法 |

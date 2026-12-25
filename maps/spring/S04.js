@@ -103,6 +103,59 @@ get() 才看到: java.lang.IllegalStateException: 扣库存失败
 2. 只是想快？先试批量插入，多数时候够了。
 3. 数据量大到必须并行？每一块自己开事务、自己记进度，失败了只重跑那一块。不要指望一起回滚。
 
+## 练习
+
+先自己想，再点开看答案。
+
+### 练习 1
+
+代码：
+
+~~~
+@Transactional
+public void sync(List<Row> rows) {
+    logMapper.insert("开始");
+    rows.parallelStream().forEach(r -> rowMapper.insert(r));
+    throw new IllegalStateException();
+}
+~~~
+
+**想一想：** 抛异常后，rows 插进去的数据都会留下吗？
+
+> 会留下一部分，不是全部。并行流用公共线程池，同时**调用它的主线程自己也会干活**。主线程插的那些在事务里，会回滚；别的线程插的各自提交了，会留下。所以结果每次都不一样，比全部留下更难查。
+
+### 练习 2
+
+代码：
+
+~~~
+for (Order o : orders) {
+    Future<?> f = pool.submit(() -> send(o));   // 每个约 1 秒
+    f.get();
+}
+~~~
+
+线程池有 10 个线程，orders 有 20 个。
+
+**想一想：** 总共要多久？怎么改？
+
+> 约 20 秒，和不用线程池一样，因为交一个就等一个。先把 20 个都交出去，把 Future 放进列表，再统一 get，约 2 秒。不能干脆不 get，那样 send 失败了你也不知道。
+
+### 练习 3
+
+下单方法在事务里发布事件，监听器给客户发短信：
+
+~~~
+@TransactionalEventListener
+public void on(OrderCreated e) { smsApi.send(e.phone()); }
+~~~
+
+有一天短信接口很慢，每次 5 秒。
+
+**想一想：** 会影响下单接口吗？短信发送失败，订单会回滚吗？
+
+> 会影响速度：它默认在提交之后执行，但还是在同一个线程里，用户要多等 5 秒。不会回滚：订单已经提交了，退不回去。加上 @Async 可以不让用户等，但程序崩溃时短信会丢，不能丢就用 outbox。
+
 ## 小结
 
 - 事务放在线程的口袋里，换线程就没有了。
