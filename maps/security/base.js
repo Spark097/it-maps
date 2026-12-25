@@ -17,5 +17,5 @@ defineMap("security", {
     out:      { x: 620, y: 520, w: 190, h: 80, label: "输出页面\n模板、JSON", group: "proc", desc: "把数据变成 HTML 或 JSON 返回" },
     db:       { x: 970, y: 405, w: 190, h: 80, label: "数据库\n用户、订单", group: "disk", desc: "内部结构见「数据库」那张图" }
   },
-  wires: ["page>auth", "auth>origin", "origin>authz", "authz>code", "code>db", "code>out", "page>cookie", "evil>other"]
+  wires: ["attacker>auth", "page>auth", "auth>origin", "origin>authz", "authz>code", "code>db", "code>out", "page>cookie", "evil>other"]
 });

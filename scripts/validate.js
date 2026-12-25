@@ -45,6 +45,8 @@ for (const m of INDEX) {
     if (need(a, where) && need(b, where) && !computeRoute(map, a, b)) fails.push(`${where}：${a}>${b} 走不通`);
   };
   map.wires.forEach((w) => line(w, `${m.id}.wires`));
+  const wired = new Set(map.wires.flatMap((w) => w.split(">").map((x) => x.trim())));
+  nodes.forEach(([id]) => { if (!wired.has(id)) fails.push(`${m.id}.${id}：没有任何灰线连着它，看不出和谁有关系`); });
   for (const id of m.lessons) {
     const L = (LESSONS[m.id] || {})[id];
     if (!L) { fails.push(`${m.id}/${id}：没有内容`); continue; }

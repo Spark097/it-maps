@@ -51,6 +51,7 @@ defineLesson("spring", "S01", {
 | 401、403，断点没进 | 过滤器（登录、权限） |
 | 404 | 分发器，没有对应的方法 |
 | 400、415，断点没进 | 分发器转参数 |
+| 过滤器有日志，断点没进，也不是上面几种 | 拦截器：在分发器里面，找到方法之后、调用之前，它可以直接挡回去 |
 | 500，有你的类名 | Controller 之后，看堆栈 |
 
 堆栈里会看到很多带 CGLIB 或 $Proxy 的类名，那就是代理，不用怕。
@@ -105,8 +106,9 @@ defineLesson("spring", "S01", {
 - 断点没进去，就往前面几层找。
 - 一个请求占一个线程，等的时候也占着。
 `,
-  terms: { "过滤器": "请求到达分发器之前先经过的代码，可以直接拦下请求。", "分发器": "Spring MVC 的入口，类名 DispatcherServlet，决定调用哪个方法。", "代理": "包在你的对象外面的一层，方法前后可以多做一些事，比如开关事务。", "线程池": "一批反复使用的线程，数量有上限。" },
+  terms: { "过滤器": "请求到达分发器之前先经过的代码，可以直接拦下请求。", "拦截器": "HandlerInterceptor。在分发器里面运行，比过滤器晚一步，知道将要调用哪个方法。", "分发器": "Spring MVC 的入口，类名 DispatcherServlet，决定调用哪个方法。", "代理": "包在你的对象外面的一层，方法前后可以多做一些事，比如开关事务。", "线程池": "一批反复使用的线程，数量有上限。" },
   sources: [
+    ["Spring Javadoc：HandlerInterceptor（找到方法之后、调用之前执行）", "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/servlet/HandlerInterceptor.html"],
     ["Spring Framework：DispatcherServlet", "https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet.html"],
     ["Spring Boot：Common Application Properties（server.tomcat.threads.max 默认 200）", "https://docs.spring.io/spring-boot/appendix/application-properties/index.html"]
   ]

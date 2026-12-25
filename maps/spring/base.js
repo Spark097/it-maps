@@ -19,5 +19,5 @@ defineMap("spring", {
     db:       { x: 740, y: 510, w: 185, h: 85, label: "数据库\n订单、库存", group: "disk", desc: "内部结构见「数据库」那张图" },
     remote:   { x: 260, y: 510, w: 185, h: 85, label: "别的接口\n物流、支付", group: "disk", desc: "你的代码要调用的外部 HTTP 接口" }
   },
-  wires: ["client>tomcat", "tomcat>filter", "filter>dispatch", "dispatch>ctrl", "ctrl>proxy", "proxy>service", "proxy>txm", "txm>tls", "txm>pool", "service>repo", "repo>db"]
+  wires: ["client>tomcat", "tomcat>filter", "filter>dispatch", "dispatch>ctrl", "ctrl>proxy", "proxy>service", "proxy>txm", "txm>tls", "txm>pool", "service>repo", "repo>db", "service>worker", "service>remote"]
 });

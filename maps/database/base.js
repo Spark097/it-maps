@@ -20,5 +20,5 @@ defineMap("database", {
     undo:   { x: 710, y: 505, w: 160, h: 80, label: "undo 旧值", group: "disk", desc: "改动之前的旧值，用来回滚和给别人看旧版本" },
     redo:   { x: 920, y: 505, w: 210, h: 80, label: "redo 日志文件", group: "disk", desc: "按顺序记下的所有改动，断电后靠它恢复" }
   },
-  wires: ["sa>server", "sb>server", "server>pga", "server>plan", "server>buf", "buf>dbwr", "dbwr>table", "rbuf>lgwr", "lgwr>redo"]
+  wires: ["sa>server", "sb>server", "server>pga", "server>plan", "server>buf", "server>rbuf", "index>buf", "table>buf", "undo>buf", "buf>dbwr", "dbwr>table", "rbuf>lgwr", "lgwr>redo"]
 });

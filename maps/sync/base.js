@@ -17,5 +17,5 @@ defineMap("sync", {
     dead:   { x: 875, y: 360, w: 190, h: 80, label: "待人工处理\n死信队列", group: "bad", desc: "试了很多次都不成功的消息放这里，等人看" },
     recon:  { x: 505, y: 520, w: 190, h: 80, label: "对账任务\n每天比一遍", group: "proc", desc: "拿两边的数据来比，找出对不上的" }
   },
-  wires: ["appA>net", "net>appB", "appA>order", "appA>outbox", "outbox>relay", "relay>mq", "mq>appB", "appB>dedup", "appB>stock", "recon>order", "recon>stock"]
+  wires: ["appA>net", "net>appB", "appA>order", "appA>outbox", "outbox>relay", "relay>mq", "mq>appB", "appB>dedup", "appB>stock", "recon>order", "recon>stock", "recon>dead"]
 });
