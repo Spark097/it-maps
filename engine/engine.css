@@ -54,7 +54,7 @@ dt { font-weight: 600; } dd { margin-bottom: 10px; color: #3c4757; }
 .next { display: inline-block; margin-top: 28px; font-weight: 600; }
 
 .zone { fill: #fafbfc; stroke: #cfd6de; stroke-dasharray: 5 4; }
-.zone-t { font-size: 16px; fill: var(--soft); }
+.zone-t { font-size: 16px; fill: var(--soft); paint-order: stroke; stroke: #fafbfc; stroke-width: 6px; }
 .wire { fill: none; stroke: #c3cbd5; stroke-width: 1.5; }
 .node rect { fill: #fff; stroke: #75859a; stroke-width: 1.5; }
 .node text { text-anchor: middle; font-size: 20px; fill: var(--ink); }

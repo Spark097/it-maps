@@ -135,7 +135,7 @@ function drawMap() {
     defs.append(m);
   });
   s.append(defs);
-  map.zones.forEach((z) => s.append(svg("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 10, class: "zone" }), svg("text", { x: z.x + 14, y: z.y + 21, class: "zone-t" }, z.title)));
+  map.zones.forEach((z) => s.append(svg("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 10, class: "zone" }))));
   if (!flow) map.wires.forEach((w) => { const p = routeEdge(map, ...edge(w)); if (p) s.append(svg("path", { d: path(p), class: "wire" })); });
 
   const badges = [];
@@ -158,6 +158,7 @@ function drawMap() {
     g.append(svg("title", {}, n.desc));
     s.append(g);
   }
+  map.zones.forEach((z) => s.append(svg("text", { x: z.x + 14, y: z.y + 23, class: "zone-t" }, z.title)));
   // 编号圆点：沿线从中间往两头找，不压别的编号
   const placed = [];
   badges.sort((a, b) => b.on - a.on).forEach(({ i, on, pts }) => {

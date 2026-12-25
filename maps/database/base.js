@@ -8,8 +8,8 @@ defineMap("database", {
   nodes: {
     sa:     { x: 30,  y: 50,  w: 150, h: 70, label: "会话 A\n你的 Java 程序", group: "app", desc: "一个数据库连接，对应一个会话" },
     sb:     { x: 30,  y: 200, w: 150, h: 70, label: "会话 B\n另一个连接", group: "app", desc: "另一个连接，和 A 同时在跑" },
-    server: { x: 270, y: 50,  w: 200, h: 70, label: "服务进程\n替会话干活", group: "proc", desc: "替会话解析 SQL、读块、改块的进程。默认每个会话一个，图上只画一个" },
-    pga:    { x: 600, y: 50,  w: 210, h: 70, label: "私有内存 PGA\n排序、哈希", group: "mem", desc: "服务进程自己的内存，别的会话看不到" },
+    server: { x: 270, y: 45,  w: 200, h: 80, label: "服务进程\n替会话干活", group: "proc", desc: "替会话解析 SQL、读块、改块的进程。默认每个会话一个，图上只画一个" },
+    pga:    { x: 600, y: 45,  w: 210, h: 80, label: "私有内存 PGA\n排序、哈希", group: "mem", desc: "服务进程自己的内存，别的会话看不到" },
     plan:   { x: 270, y: 200, w: 200, h: 75, label: "执行计划缓存", group: "mem", desc: "属于 shared pool，存解析过的 SQL 和它的执行计划" },
     buf:    { x: 580, y: 200, w: 230, h: 75, label: "数据块缓存", group: "mem", desc: "buffer cache：磁盘上数据块的内存副本，表、索引、undo 的块都在这里" },
     rbuf:   { x: 920, y: 200, w: 210, h: 75, label: "redo 缓冲", group: "mem", desc: "redo log buffer：还没写到磁盘的改动记录" },
