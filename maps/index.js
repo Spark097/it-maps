@@ -1,5 +1,6 @@
 defineIndex([
   { id: "database", short: "数据库", title: "Oracle 数据库内部", desc: "一条 SQL 进去以后，经过哪些内存、哪些进程，最后落到哪个文件。", lessons: ["D01", "D02", "D03", "D04", "D05"] },
+  { id: "java", short: "Java", title: "Java / JVM：一个进程里的内存", desc: "对象放在哪、什么时候收走，类从哪个 jar 来，内存满了怎么找原因。", lessons: ["J01", "J02", "J03"] },
   { id: "spring", short: "Spring", title: "Spring：一个请求的旅程", desc: "请求经过哪些层，事务由谁开，连接和线程什么时候会用光。", lessons: ["S01", "S02", "S03", "S04"] },
   { id: "sync", short: "数据同步", title: "两个系统之间的数据同步", desc: "网络会断、消息会重复也会乱序，怎么让两边最后对得上。", lessons: ["Y01", "Y02", "Y03", "Y04"] },
   { id: "security", short: "Web 安全", title: "Web 安全：从浏览器到数据库", desc: "一个请求要过哪几道检查，每种攻击钻的是哪一道的空子。", lessons: ["W01", "W02", "W03", "W04"] },
