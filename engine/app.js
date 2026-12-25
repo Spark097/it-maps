@@ -158,12 +158,14 @@ function drawMap() {
     g.append(svg("title", {}, n.desc));
     s.append(g);
   }
-  map.zones.forEach((z) => s.append(svg("text", { x: z.x + 14, y: z.y + 23, class: "zone-t" }, z.title)));
-  // 编号圆点：沿线从中间往两头找，不压别的编号
+  const titles = map.zones.map((z) => { const t = svg("text", { x: z.x + 14, y: z.y + 23, class: "zone-t" }, z.title); s.append(t); return t.getBBox(); });
+  const onTitle = ([x, y]) => titles.some((b) => x > b.x - 15 && x < b.x + b.width + 15 && y > b.y - 13 && y < b.y + b.height + 13);
+  // 编号圆点：沿线从中间往两头找，不压别的编号，尽量不压分区标题
   const placed = [];
   badges.sort((a, b) => b.i - a.i).forEach(({ i, on, pts }) => {
     const tries = [0.5, 0.36, 0.64, 0.22, 0.78, 0.12, 0.88].map((t) => pointAt(pts, t));
-    const p = tries.find((q) => placed.every((r) => Math.hypot(q[0] - r[0], q[1] - r[1]) > 30));
+    const free = tries.filter((q) => placed.every((r) => Math.hypot(q[0] - r[0], q[1] - r[1]) > 30));
+    const p = free.find((q) => !onTitle(q)) || (on ? free[0] : null);
     if (!p) return;   // 同一条短线走了好几次，放不下就只留较新的编号；完整顺序看下方步骤条
     placed.push(p);
     const g = svg("g", { class: `badge${on ? " now" : ""}` });

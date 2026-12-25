@@ -53,7 +53,8 @@
 ## 检查
 
     node scripts/validate.js
+    node scripts/check-code.js      # 把 A01 印出来的循环取出来跑，要 Node 22.13 以上
     npm install --no-save puppeteer-core
     CHROME_PATH=浏览器路径 node scripts/check-render.js
 
-克隆后运行一次 `git config core.hooksPath scripts/hooks`，之后每次提交自动校验。
+克隆后运行一次 `git config core.hooksPath scripts/hooks`，之后每次提交自动跑前两个。改了 `engine/` 或底图，再手动跑一次渲染检查。

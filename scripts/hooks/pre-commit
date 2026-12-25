@@ -1,2 +1,2 @@
 #!/bin/sh
-node scripts/validate.js
+node scripts/validate.js && node scripts/check-code.js

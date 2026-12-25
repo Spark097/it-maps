@@ -56,6 +56,15 @@ for (const m of INDEX) {
     used.forEach((n) => { if (!L.flows[n]) fails.push(`${id}：[[flow:${n}]] 不存在`); });
     if (!L.body.includes("**想一想：**")) fails.push(`${id}：缺自测题`);
     if ((L.body.match(/^### 练习 \d/gm) || []).length < 3) fails.push(`${id}：「## 练习」不到 3 道`);
+    // 用空格对齐的假表格：连续 3 行以上，每行都被多个空格隔成 3 列以上的中文短词
+    [...L.body.matchAll(/^~~~\n([\s\S]*?)^~~~/gm)].forEach(([, code]) => {
+      let run = 0;
+      code.split("\n").forEach((l) => {
+        const c = l.trim().split(/ {2,}/);
+        run = c.length >= 3 && c.every((x) => /^[\u4e00-\u9fff]{1,8}$/.test(x)) ? run + 1 : 0;
+        if (run === 3) fails.push(`${id}：「${l.trim()}」是用空格对齐的表格，改用 | 表格`);
+      });
+    });
     if (!L.body.includes("只讲一件事")) warns.push(`${id}：开头没说「只讲一件事」`);
     L.flows.forEach((f, fi) => {
       nFlow++;

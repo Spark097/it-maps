@@ -36,6 +36,12 @@ const root = path.resolve(__dirname, ".."), out = path.join(root, ".render-check
     });
     const B = [...document.querySelectorAll(".badge circle")].map((c) => [+c.getAttribute("cx"), +c.getAttribute("cy")]);
     B.forEach((a, i) => B.slice(i + 1).forEach((b) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 20) bad.push("编号重叠"); }));
+    document.querySelectorAll(".zone-t, .node text").forEach((t) => {
+      const b = t.getBBox(), top = b.y + b.height * 0.18, bottom = b.y + b.height * 0.85;   // 去掉字上下的空白
+      B.forEach(([x, y], i) => {
+        if (Math.hypot(Math.max(b.x - x, 0, x - b.x - b.width), Math.max(top - y, 0, y - bottom)) < 14) bad.push(`编号 ${document.querySelectorAll(".badge")[i].textContent} 压住「${t.textContent}」`);
+      });
+    });
     if (document.documentElement.scrollWidth > innerWidth) bad.push("页面横向溢出");
     if (view.flow !== null) {
       const st = LESSONS[view.map][view.lesson].flows[view.flow].steps[view.step];
