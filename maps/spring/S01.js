@@ -17,7 +17,7 @@ defineLesson("spring", "S01", {
     { name: "数据库变慢，整个系统没反应", hint: "线程都在等，新请求排不上", steps: [
       { at: "tomcat, db", label: "场景：一条慢 SQL", text: "有个报表接口的 SQL 突然要 30 秒。期望：只有报表慢。实际：连登录都卡住了。②–④ 看原因，⑤ 是修法。" },
       { go: "repo>db", label: "线程停着等 30 秒", text: "每个报表请求占住一个线程，等的时候不放手。" },
-      { go: "client>tomcat", label: "请求继续来", text: "用户刷新，又占一个。Spring Boot 里 Tomcat 默认最多 200 个线程，迟早占满。" },
+      { go: "client>tomcat", label: "请求继续来", text: "用户刷新，又占一个。Spring Boot 里 Tomcat 默认最多 200 个线程（没开虚拟线程时），迟早占满。" },
       { at: "tomcat, client", label: "登录请求在排队", text: "登录本身很快，但没有空闲线程来跑它。CPU 几乎是闲着的，系统却像死了一样。" },
       { at: "repo, db, tomcat", label: "修：限时，加隔离", text: "这一步是修法。给 SQL 和外部调用都设超时，到时间就放手；慢的报表放到单独的线程池，满了只影响它自己。" }
     ] }

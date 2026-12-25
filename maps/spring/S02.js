@@ -77,7 +77,7 @@ importAll 里的 saveOne(o) 其实是 this.saveOne(o)，this 是里面那个真�
 同样的道理，这些情况也没有事务：
 
 - 自己 new 出来的对象，不是 Spring 给的，外面没有代理。
-- private 方法。代理没办法拦住它。
+- private 方法。代理没办法拦住它。最稳妥是只写在 public 方法上。
 
 ## 第三步：代理看不到异常
 
@@ -104,13 +104,15 @@ because it has been marked as rollback-only
 
 ## 用到工作里
 
-怀疑事务没生效时，打开这个日志，看有没有 Creating new transaction：
+怀疑事务没生效时，打开这个日志：
 
 ~~~
-logging.level.org.springframework.transaction=TRACE
+logging.level.org.springframework.transaction.interceptor=TRACE
 ~~~
 
-或者在方法里打印 TransactionSynchronizationManager.isActualTransactionActive()，是 false 就说明没开。
+经过代理时会打印 Getting transaction for [类名.方法名]，结束时打印 Completing transaction for […]。调用了方法却没有这两行，就是没经过代理。
+
+也可以在方法里打印 TransactionSynchronizationManager.isActualTransactionActive()，是 false 就说明没开。
 
 ## 小结
 

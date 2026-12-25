@@ -111,6 +111,7 @@ get() 才看到: java.lang.IllegalStateException: 扣库存失败
 `,
   terms: { "ThreadLocal": "每个线程各有一份的变量。", "Future": "任务的取货单，结果和异常都存在里面，get() 时拿出来。", "@Async": "让方法在别的线程里跑。也靠代理实现，所以自己调自己同样不生效。" },
   sources: [
+    ["Spring Framework：Task Execution and Scheduling（@Async 返回 void 时，异常默认只记日志）", "https://docs.spring.io/spring-framework/reference/integration/scheduling.html"],
     ["Spring Framework：Transaction-bound Events（@TransactionalEventListener 默认在提交后执行）", "https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html"],
     ["Spring Framework：Understanding the Declarative Transaction Implementation（事务绑定当前线程，不会传到新线程）", "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-decl-explained.html"],
     ["Java 21 API：ExecutorService（submit、shutdown、awaitTermination）", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html"]

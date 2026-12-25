@@ -7,8 +7,8 @@ defineLesson("spring", "S03", {
       { go: "pool>txm", label: "开事务，借走连接", text: "方法一开始就借了，直到方法结束才还。", set: { pool: "空闲 9" } },
       { go: "repo>db", label: "插订单，5 毫秒", text: "真正用到连接的时间很短。" },
       { go: "service>remote", label: "调物流，等 2 秒", text: "这 2 秒里连接什么也没干，但还在这个事务手里，别人借不到。" },
-      { go: "client>tomcat", label: "又来 50 个请求", text: "前 10 个把连接借光，后面的只能等。", set: { pool: "空闲 0" } },
-      { at: "txm, pool", label: "等 30 秒，报错", text: "HikariCP 默认最多等 30 秒，等不到就抛异常：Connection is not available, request timed out after 30000ms。" },
+      { go: "client>tomcat", label: "一下来了 300 个请求", text: "前 10 个把连接借光。之后每 2 秒才还回来 10 个，后面的只能排队。", set: { pool: "空闲 0" } },
+      { at: "txm, pool", label: "等 30 秒，报错", text: "每 2 秒放行 10 个，30 秒只能放行约 150 个。排在后面的等满 30 秒（HikariCP 的默认值）还没轮到，就抛 Connection is not available。" },
       { at: "service, remote", label: "修：把接口调用移出去", text: "这一步是修法。拆成三段：事务一插订单；不在事务里调物流；事务二更新运单号。连接每次只占几毫秒。中间失败怎么补，见「数据同步」。", set: { pool: "空闲 9" } }
     ] },
     { name: "REQUIRES_NEW：互相等，谁也走不了", hint: "一个线程要两个连接", steps: [
@@ -55,6 +55,8 @@ Connection is not available, request timed out after 30000ms
 | --- | --- |
 | 20 毫秒 | 86 毫秒 |
 | 2 秒 | 8 秒 |
+
+50 个还能撑住，只是慢。来 300 个，排在最后的就会等过 30 秒，开始报错。
 
 ## 第三步：谁把它占成了 2 秒
 
