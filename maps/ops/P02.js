@@ -11,7 +11,7 @@ defineLesson("ops", "P02", {
       { at: "you, stock", label: "带着证据去问", text: "「14:20 起，你们的接口约每 3 次有 1 次连接超时，这是编号。」对方马上就能查。比「你们是不是很慢」有用得多。" }
     ] },
     { name: "平均值说没事", hint: "慢的少数，被快的多数盖住", steps: [
-      { at: "user, metric", label: "场景：用户说慢", text: "你打开监控，下单接口平均 109 毫秒，看起来很好。于是回复：「系统正常」。实际上每 50 个人就有 1 个等了 3 秒。" },
+      { at: "user, metric", label: "场景：用户说慢", text: "你打开监控，下单接口平均 109 毫秒，看起来很好。于是回复：「系统正常」。实际上每 50 个人就有 1 个等了 3 秒。② 看原因，③ 是修法。" },
       { go: "v2>metric", label: "100 个请求的耗时", text: "98 个用了 50 毫秒，2 个用了 3000 毫秒。平均 = (98×50 + 2×3000) ÷ 100 = 109。", set: { metric: "平均 109" } },
       { at: "metric", label: "修：看 P99", text: "这一步是修法。把耗时从小到大排好，看第 99 个：3000 毫秒。一眼就看出有人很慢。", set: { metric: "P99 3000" } }
     ] }
@@ -76,7 +76,7 @@ defineLesson("ops", "P02", {
 
 很多老系统就是这样，也能照同样的顺序做：
 
-1. **先统计，代替指标。** Tomcat 的访问日志能记下每个请求的耗时（格式里加 %D）。按接口、按分钟汇总一下，就知道是哪个接口、几点开始。
+1. **先统计，代替指标。** Tomcat 的访问日志能记下每个请求的耗时（格式里加 %D；单位要看版本，Tomcat 10.1 是微秒，9 是毫秒）。按接口、按分钟汇总一下，就知道是哪个接口、几点开始。
 2. **再对时间，代替链路。** 找一个慢请求，按线程名把它的日志挑出来，看哪两行之间隔得最久。
 3. 最后看隔得最久的那一段在干什么。
 
@@ -132,6 +132,6 @@ defineLesson("ops", "P02", {
   sources: [
     ["OpenTelemetry：Observability Primer（指标、日志、链路的定义）", "https://opentelemetry.io/docs/concepts/observability-primer/"],
     ["Google SRE Book：Monitoring Distributed Systems（为什么要看分布，不只看平均）", "https://sre.google/sre-book/monitoring-distributed-systems/"],
-    ["Tomcat：Access Log Valve（%D 记录处理耗时）", "https://tomcat.apache.org/tomcat-10.1-doc/config/valve.html#Access_Log_Valve"]
+    ["Tomcat：Access Log Valve（%D 记录处理耗时，10.1 单位是微秒）", "https://tomcat.apache.org/tomcat-10.1-doc/config/valve.html#Access_Log_Valve"]
   ]
 });

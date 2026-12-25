@@ -12,7 +12,7 @@ defineLesson("java", "J03", {
       { at: "jarOld, jarNew", label: "修：只留一个版本", text: "这一步是修法。在构建文件里把版本写死，或排除旧的那个。不要靠调整顺序，换台机器又会变。" }
     ] },
     { name: "真正的原因只出现一次", hint: "后面的报错都是结果", steps: [
-      { at: "t1, meta", label: "场景：满屏的同一个错", text: "日志里几千条 NoClassDefFoundError: Could not initialize class Config。可是 Config 明明在 jar 里。" },
+      { at: "t1, meta", label: "场景：满屏的同一个错", text: "日志里几千条 NoClassDefFoundError: Could not initialize class Config。可是 Config 明明在 jar 里。②③ 看原因，④ 是修法。" },
       { go: "loader>meta", label: "第一次用，初始化失败", text: "Config 的静态变量要读一个配置，配置写错了，抛异常。这一次报 ExceptionInInitializerError，里面带着真正的原因。", set: { meta: "Config 坏了" } },
       { go: "t1>meta", label: "以后每次直接报错", text: "JVM 记住了它坏了，不会再试，直接抛 NoClassDefFoundError。" },
       { at: "t1", label: "修：往前翻，找第一次", text: "这一步是修法。去日志最早的地方搜 ExceptionInInitializerError，看它的 Caused by。" }

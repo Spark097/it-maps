@@ -139,7 +139,6 @@ write(all);
 `,
   terms: { "年轻代": "堆里放新对象的部分，包括 Eden 和 Survivor。", "老年代": "堆里放活了很久的对象的部分。", "Young GC": "只回收年轻代，通常几毫秒到几十毫秒。", "Full GC": "把整个堆回收并整理一遍，活对象多时要停很久。" },
   sources: [
-    ["Java 21 GC Tuning：Garbage-First (G1) Garbage Collector（分区、按岁数进老年代、Full GC 会很慢）", "https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-g1-garbage-collector1.html"],
-    ["Java 21 GC Tuning：Garbage Collector Implementation（为什么要分代）", "https://docs.oracle.com/en/java/javase/21/gctuning/garbage-collector-implementation.html"]
+    ["Java 21 GC Tuning：Garbage-First (G1) Garbage Collector（分区、按岁数进老年代、Full GC 会很慢）", "https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-g1-garbage-collector1.html"]
   ]
 });

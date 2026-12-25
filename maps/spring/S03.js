@@ -15,7 +15,7 @@ defineLesson("spring", "S03", {
       { at: "service, pool", label: "场景：写操作日志", text: "下单的事务里，调用 REQUIRES_NEW 的方法记日志，想让日志不受回滚影响。10 个请求同时进来。实际：全部卡住。②–④ 看原因，⑤ 是修法。", set: { pool: "空闲 10" } },
       { go: "pool>txm", label: "10 个线程各借 1 个", text: "外层事务各占一个，正好借光。", set: { pool: "空闲 0" } },
       { go: "service>pool", label: "每个都要第 2 个", text: "内层要另开事务，需要另一个连接。外层的那个不会先还。" },
-      { at: "pool, txm", label: "全部互相等", text: "10 个线程都拿着 1 个、等着 1 个，没有人会先还。直到等待超时才一起报错。数据库那边看不出任何问题。" },
+      { at: "pool, txm", label: "全部互相等", text: "10 个线程都拿着 1 个、等着 1 个，没有人会先还。等满时限后，一个个报错；只有碰巧等到别人放手的那个能做完。数据库那边看不出任何问题。" },
       { at: "service, pool", label: "修：少用，或加大池子", text: "这一步是修法。能不用就不用，比如把日志放到外层事务结束之后再写。一定要用，Spring 文档要求连接数至少比并发线程数多 1。" }
     ] }
   ],
@@ -86,6 +86,8 @@ create(o):                           tx.execute(插订单，状态=待发运单)
 [[flow:1]]
 
 这种卡住叫**死锁**，但发生在连接池里，不在数据库里，所以数据库查不出来。用 jstack 会看到所有线程都停在 HikariPool.getConnection。
+
+实测（Spring 4.3，HikariCP，PostgreSQL 16，10 个线程、10 个连接，等待上限改成 3 秒）：9 个报 Connection is not available，1 个成功。成功的那个，是等到了别人超时后还回来的连接。
 
 ## 用到工作里
 

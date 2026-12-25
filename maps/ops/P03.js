@@ -3,7 +3,7 @@ defineLesson("ops", "P03", {
   focus: "deploy, v1, v2, db",
   flows: [
     { name: "直接改列名，旧版本马上报错", hint: "库只有一份，程序有两份", steps: [
-      { at: "deploy, db", label: "场景：客户表要改列名", text: "name 改成 full_name。计划：执行改名的 SQL，再一台一台发布新代码。" },
+      { at: "deploy, db", label: "场景：客户表要改列名", text: "name 改成 full_name。计划：执行改名的 SQL，再一台一台发布新代码。②–④ 看原因，⑤ 是修法。" },
       { go: "deploy>db", label: "先改数据库", text: "一条 SQL，瞬间完成。", set: { db: "full_name" } },
       { go: "v1>db", label: "旧版本来查，报错", text: "旧代码还在跑，它查的是 name，已经没有了。所有读客户的功能都失败。" },
       { go: "v2>db", label: "反过来先发代码？", text: "也不行。新代码查 full_name，数据库里还没有。两种顺序都会坏一段时间。" },
