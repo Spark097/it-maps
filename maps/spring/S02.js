@@ -20,7 +20,7 @@ defineLesson("spring", "S02", {
       { go: "service>proxy", label: "修：从外面调进来", text: "这一步是修法。把 saveOne() 移到另一个 Bean 里再注入进来，调用就会经过那个 Bean 的代理。也可以用 TransactionTemplate，直接在代码里写明事务范围。" }
     ] },
     { name: "异常被吃掉，或类型不对", hint: "代理看不到异常，就照常提交", steps: [
-      { at: "service, proxy", label: "场景：扣库存失败了", text: "插了订单，扣库存时抛异常。期望：订单也回滚。实际：订单留下了，库存没扣。看代理那边发生了什么。" },
+      { at: "service, proxy", label: "场景：扣库存失败了", text: "插了订单，扣库存时抛异常。期望：订单也回滚。实际：订单留下了，库存没扣。看代理那边发生了什么。②–⑤ 看原因，⑥ 是修法。" },
       { go: "service>repo", label: "插订单成功", text: "这一句已经执行，还没提交。" },
       { go: "repo>service", label: "扣库存抛异常", text: "Service 里写了 try-catch，只记一行日志，没有再抛出去。" },
       { go: "service>proxy", label: "代理看到「正常返回」", text: "代理只能看到有没有异常从方法里出来。没有，就当作成功。" },

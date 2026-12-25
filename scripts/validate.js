@@ -75,6 +75,11 @@ for (const m of INDEX) {
       if (!used.has(fi)) fails.push(`${w}：讲解里没有播放按钮`);
       if (f.steps.length > 12) warns.push(`${w}：${f.steps.length} 步，太长`);
       if (!f.steps[0].label.startsWith("场景：")) fails.push(`${w}：第一步要以「场景：」开头`);
+      // 场景里写的「②–④ 看原因，⑤ 是修法」要和实际步骤对得上
+      const NUM = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫", said = f.steps[0].text.match(/([①-⑫])[–]?([①-⑫]) 看原因(?:，([①-⑫]+) 是修法)?/);
+      const fix = f.steps.map((s, i) => (s.label.startsWith("修：") ? i : -1)).filter((i) => i >= 0), n0 = fix.length ? fix[0] : f.steps.length;
+      if (said && (said[1] !== "②" || said[2] !== NUM[n0 - 1] || (said[3] || "") !== fix.map((i) => NUM[i]).join(""))) fails.push(`${w}：场景里写的「${said[0]}」和实际步骤对不上`);
+      if (fix.length && !said) warns.push(`${w}：有修法，但场景里没说哪几步是原因、哪一步是修法`);
       f.steps.forEach((s, si) => {
         nStep++;
         const t = `${w}.steps[${si}]`;

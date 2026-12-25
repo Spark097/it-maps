@@ -68,7 +68,7 @@ dt { font-weight: 600; } dd { margin-bottom: 10px; color: #3c4757; }
 .arrow { fill: none; }
 .arrow.past { stroke: #94a0b0; stroke-width: 1.5; }
 .arrow.now { stroke: var(--now); stroke-width: 3; }
-.badge circle { fill: #64748b; } .badge.now circle { fill: var(--now); }
+.badge rect { fill: #64748b; } .badge.now rect { fill: var(--now); }
 .badge text { fill: #fff; font-size: 16px; font-weight: 700; text-anchor: middle; }
 
 .flows { display: grid; gap: 8px; margin-top: 12px; }

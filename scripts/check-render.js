@@ -34,18 +34,21 @@ const root = path.resolve(__dirname, ".."), out = path.join(root, ".render-check
         if (b.x < r.x + 2 || b.x + b.width > r.x + r.width - 2 || b.y < r.y - 1 || b.y + b.height > r.y + r.height + 1) bad.push(`文字超出框「${t.textContent}」`);
       });
     });
-    const B = [...document.querySelectorAll(".badge circle")].map((c) => [+c.getAttribute("cx"), +c.getAttribute("cy")]);
-    B.forEach((a, i) => B.slice(i + 1).forEach((b) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 20) bad.push("编号重叠"); }));
+    const B = [...document.querySelectorAll(".badge")].map((g) => ({ n: g.dataset.nums, ...["x", "y", "width", "height"].reduce((o, k) => ({ ...o, [k]: g.querySelector("rect").getBBox()[k] }), {}) }));
+    B.forEach((a, i) => B.slice(i + 1).forEach((b) => { if (a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height) bad.push(`编号 ${a.n} 和 ${b.n} 重叠`); }));
     document.querySelectorAll(".zone-t, .node text").forEach((t) => {
       const b = t.getBBox(), top = b.y + b.height * 0.18, bottom = b.y + b.height * 0.85;   // 去掉字上下的空白
-      B.forEach(([x, y], i) => {
-        if (Math.hypot(Math.max(b.x - x, 0, x - b.x - b.width), Math.max(top - y, 0, y - bottom)) < 14) bad.push(`编号 ${document.querySelectorAll(".badge")[i].textContent} 压住「${t.textContent}」`);
+      B.forEach((g) => {
+        const l = g.x + 14, r = g.x + g.width - 14, y = g.y + 14;   // 圆角标：中线两端各是半径 14 的半圆
+        if (Math.hypot(Math.max(b.x - r, 0, l - b.x - b.width), Math.max(top - y, 0, y - bottom)) < 14) bad.push(`编号 ${g.n} 压住「${t.textContent}」`);
       });
     });
     if (document.documentElement.scrollWidth > innerWidth) bad.push("页面横向溢出");
     if (view.flow !== null) {
       const st = LESSONS[view.map][view.lesson].flows[view.flow].steps[view.step];
       if (!document.querySelector(".caption h3").textContent.includes(st.label)) bad.push("步骤文字没更新");
+      const shown = B.flatMap((g) => g.n.split(" ").map(Number));
+      LESSONS[view.map][view.lesson].flows[view.flow].steps.slice(0, view.step + 1).forEach((x, i) => { if (x.go && !shown.includes(i + 1)) bad.push(`编号 ${i + 1} 没显示`); });
       if (st.go && !document.querySelector(".arrow.now")) bad.push("当前箭头没画出来");
       const c = document.querySelector(".ctl").getBoundingClientRect();
       if (c.bottom > innerHeight) bad.push("翻步按钮在屏幕外");

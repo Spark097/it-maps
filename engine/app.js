@@ -145,7 +145,7 @@ function drawMap() {
     const pts = routeEdge(map, ...edge(st.go));
     if (!pts) return;
     s.append(svg("path", { d: path(pts), class: on ? "arrow now" : "arrow past", "marker-end": `url(#arr-${on ? "now" : "past"})` }));
-    badges.push({ i, on, pts });
+    badges.push({ i, on, pts, line: edge(st.go).sort().join() });
   });
   for (const [id, n] of Object.entries(map.nodes)) {
     const g = svg("g", { "data-id": id, class: `node g-${n.group}${lit.has(id) ? "" : " dim"}${now.has(id) ? " now" : ""}` });
@@ -162,14 +162,18 @@ function drawMap() {
   const onTitle = ([x, y]) => titles.some((b) => x > b.x - 15 && x < b.x + b.width + 15 && y > b.y - 13 && y < b.y + b.height + 13);
   // 编号圆点：沿线从中间往两头找，不压别的编号，尽量不压分区标题
   const placed = [];
-  badges.sort((a, b) => b.i - a.i).forEach(({ i, on, pts }) => {
+  badges.sort((a, b) => b.i - a.i).forEach(({ i, on, pts, line }) => {
     const tries = [0.5, 0.36, 0.64, 0.22, 0.78, 0.12, 0.88].map((t) => pointAt(pts, t));
-    const free = tries.filter((q) => placed.every((r) => Math.hypot(q[0] - r[0], q[1] - r[1]) > 30));
-    const p = free.find((q) => !onTitle(q)) || (on ? free[0] : null);
-    if (!p) return;   // 同一条短线走了好几次，放不下就只留较新的编号；完整顺序看下方步骤条
-    placed.push(p);
-    const g = svg("g", { class: `badge${on ? " now" : ""}` });
-    g.append(svg("circle", { cx: p[0], cy: p[1], r: 14 }), svg("text", { x: p[0], y: p[1] + 6 }, String(i + 1)));
+    const free = tries.filter((q) => placed.every((r) => Math.hypot(q[0] - r.p[0], q[1] - r.p[1]) > 30));
+    const ends = [pts[0], pts[pts.length - 1]];
+    const p = free.find((q) => !onTitle(q) && ends.every((e) => Math.hypot(q[0] - e[0], q[1] - e[1]) > 26));   // 离两头太近会盖住箭头
+    const same = !p && placed.find((r) => r.line === line);
+    if (same) same.nums.unshift(i + 1);   // 同一条线走了好几次又放不下，就并进同一个标里，例如「3 5」
+    else if (p || free.length || on) placed.push({ p: p || free[0] || tries[0], line, on, nums: [i + 1] });
+  });
+  placed.forEach(({ p, on, nums }) => {
+    const g = svg("g", { class: `badge${on ? " now" : ""}`, "data-nums": nums.join(" ") }), w = 28 + (nums.length - 1) * 18;
+    g.append(svg("rect", { x: p[0] - w / 2, y: p[1] - 14, width: w, height: 28, rx: 14 }), svg("text", { x: p[0], y: p[1] + 6 }, nums.join(" ")));
     s.append(g);
   });
 }

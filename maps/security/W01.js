@@ -11,8 +11,8 @@ defineLesson("security", "W01", {
     ] },
     { name: "绑定变量：输入只能是数据", hint: "SQL 和值分开送", steps: [
       { at: "code, db", label: "场景：改用 ?", text: "接上一个流程，同样的输入，SQL 改成 WHERE order_no = ?，值单独传。" },
-      { go: "code>db", label: "先送 SQL 的骨架", text: "数据库先解析 WHERE order_no = ?，意思在这时已经定下来了。" },
       { go: "attacker>code", label: "同样的输入来了", text: "里面还是有引号和 OR。" },
+      { go: "code>db", label: "先送 SQL 的骨架", text: "数据库先解析 WHERE order_no = ?，意思在这时已经定下来了。" },
       { go: "code>db", label: "再送值", text: "值只是拿来比较。数据库去找「订单号正好等于这一整串字」的行。" },
       { go: "db>code", label: "查到 0 行", text: "没有这样的订单号。输入再奇怪，也改变不了 SQL 的意思。" }
     ] }

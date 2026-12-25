@@ -12,7 +12,7 @@ defineLesson("spring", "S01", {
       { go: "proxy>service", label: "执行业务代码", text: "这才到你写的业务逻辑。" },
       { go: "service>repo", label: "执行 SQL", text: "Mapper 用当前事务的那个连接，把 SQL 发出去。" },
       { go: "repo>db", label: "等数据库", text: "exec-3 停在这里等结果。等的时候不耗 CPU，但这个线程也干不了别的。" },
-      { go: "ctrl>client", label: "原路返回", text: "结果按相反的顺序一层层退回去：代理提交事务，分发器把对象转成 JSON，过滤器收尾，线程还给线程池。" }
+      { go: "tomcat>client", label: "原路返回", text: "结果按相反的顺序一层层退回去：代理提交事务，分发器把对象转成 JSON，过滤器收尾，线程还给线程池。" }
     ] },
     { name: "数据库变慢，整个系统没反应", hint: "线程都在等，新请求排不上", steps: [
       { at: "tomcat, db", label: "场景：一条慢 SQL", text: "有个报表接口的 SQL 突然要 30 秒。期望：只有报表慢。实际：连登录都卡住了。②–④ 看原因，⑤ 是修法。" },
