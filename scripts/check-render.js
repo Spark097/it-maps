@@ -17,7 +17,10 @@ const root = path.resolve(__dirname, ".."), out = path.join(root, ".render-check
   page.on("console", (m) => { if (m.type() === "error") errors.add(`${where} 控制台：${m.text()}`); });
   const url = "file://" + path.join(root, "index.html");
   await page.goto(url, { waitUntil: "load" });
-  await page.waitForSelector(".cards");
+  await page.waitForSelector(".cards", { timeout: 5000 }).catch(() => {
+    console.error("[FAIL] 首页没显示出来", [...errors].join("\n"));
+    process.exit(1);
+  });
   if (await page.$("#missing")) errors.add("有文件没加载到");
   await page.screenshot({ path: path.join(out, "home.png") });
   const plan = await page.evaluate(() => MAP_INDEX.flatMap((m) => m.lessons.map((l) => ({ m: m.id, l, flows: LESSONS[m.id][l].flows.map((f) => f.steps.length) }))));

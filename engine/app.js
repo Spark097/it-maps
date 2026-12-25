@@ -87,7 +87,7 @@ function drawLessonPage() {
   const info = MAP_INDEX.find((m) => m.id === view.map), L = LESSONS[view.map][view.lesson], map = MAPS[view.map];
   const tabs = el("nav", { className: "lessons" });
   info.lessons.forEach((id) => {
-    const a = el("a", { href: `#/${view.map}/${id}` }, el("span", { className: "no", textContent: id }), LESSONS[view.map][id].title);
+    const a = el("a", { href: `#/${view.map}/${id}` }, el("span", { className: "no", textContent: id }), LESSONS[view.map][id].title.split("：")[0]);
     if (id === view.lesson) a.setAttribute("aria-current", "page");
     tabs.append(a);
   });
@@ -135,7 +135,7 @@ function drawMap() {
     defs.append(m);
   });
   s.append(defs);
-  map.zones.forEach((z) => s.append(svg("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 10, class: "zone" }))));
+  map.zones.forEach((z) => s.append(svg("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 10, class: "zone" })));
   if (!flow) map.wires.forEach((w) => { const p = routeEdge(map, ...edge(w)); if (p) s.append(svg("path", { d: path(p), class: "wire" })); });
 
   const badges = [];
@@ -161,9 +161,10 @@ function drawMap() {
   map.zones.forEach((z) => s.append(svg("text", { x: z.x + 14, y: z.y + 23, class: "zone-t" }, z.title)));
   // 编号圆点：沿线从中间往两头找，不压别的编号
   const placed = [];
-  badges.sort((a, b) => b.on - a.on).forEach(({ i, on, pts }) => {
+  badges.sort((a, b) => b.i - a.i).forEach(({ i, on, pts }) => {
     const tries = [0.5, 0.36, 0.64, 0.22, 0.78, 0.12, 0.88].map((t) => pointAt(pts, t));
-    const p = tries.find((q) => placed.every((r) => Math.hypot(q[0] - r[0], q[1] - r[1]) > 30)) || tries[0];
+    const p = tries.find((q) => placed.every((r) => Math.hypot(q[0] - r[0], q[1] - r[1]) > 30));
+    if (!p) return;   // 同一条短线走了好几次，放不下就只留较新的编号；完整顺序看下方步骤条
     placed.push(p);
     const g = svg("g", { class: `badge${on ? " now" : ""}` });
     g.append(svg("circle", { cx: p[0], cy: p[1], r: 14 }), svg("text", { x: p[0], y: p[1] + 6 }, String(i + 1)));

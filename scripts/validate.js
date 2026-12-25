@@ -15,6 +15,9 @@ const ctx = vm.createContext({
 const load = (f) => {
   try { vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f }); } catch (e) { fails.push(`${f}：${e.message}`); }
 };
+fs.readdirSync(path.join(root, "engine")).filter((f) => f.endsWith(".js")).forEach((f) => {
+  try { new vm.Script(fs.readFileSync(path.join(root, "engine", f), "utf8")); } catch (e) { fails.push(`engine/${f} 语法错误：${e.message}`); }
+});
 load("maps/index.js");
 const width = (s, size) => [...s].reduce((w, c) => w + (c.charCodeAt(0) < 256 ? 0.6 : 1) * size, 0);
 let nLesson = 0, nFlow = 0, nStep = 0;
