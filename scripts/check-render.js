@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+"use strict";
+/* 渲染检查：真的打开网页，逐课、逐流程、逐步翻一遍。
+ * 首次使用：npm install --no-save puppeteer-core
+ * 运行：CHROME_PATH=浏览器路径 node scripts/check-render.js    截图在 .render-check/ */
+const path = require("path"), fs = require("fs");
+const puppeteer = require("puppeteer-core");
+const root = path.resolve(__dirname, ".."), out = path.join(root, ".render-check");
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 900 });
+  const errors = new Set();
+  let where = "首页", steps = 0;
+  page.on("pageerror", (e) => errors.add(`${where} 页面异常：${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") errors.add(`${where} 控制台：${m.text()}`); });
+  const url = "file://" + path.join(root, "index.html");
+  await page.goto(url, { waitUntil: "load" });
+  await page.waitForSelector(".cards");
+  if (await page.$("#missing")) errors.add("有文件没加载到");
+  await page.screenshot({ path: path.join(out, "home.png") });
+  const plan = await page.evaluate(() => MAP_INDEX.flatMap((m) => m.lessons.map((l) => ({ m: m.id, l, flows: LESSONS[m.id][l].flows.map((f) => f.steps.length) }))));
+  const show = (h) => page.evaluate((x) => { location.hash = x; return new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); }, h);
+  const inspect = () => page.evaluate(() => {
+    const bad = [];
+    document.querySelectorAll(".node").forEach((g) => {
+      const r = g.querySelector("rect").getBBox();
+      g.querySelectorAll("text").forEach((t) => {
+        const b = t.getBBox();
+        if (b.x < r.x + 2 || b.x + b.width > r.x + r.width - 2 || b.y < r.y - 1 || b.y + b.height > r.y + r.height + 1) bad.push(`文字超出框「${t.textContent}」`);
+      });
+    });
+    const B = [...document.querySelectorAll(".badge circle")].map((c) => [+c.getAttribute("cx"), +c.getAttribute("cy")]);
+    B.forEach((a, i) => B.slice(i + 1).forEach((b) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 20) bad.push("编号重叠"); }));
+    if (document.documentElement.scrollWidth > innerWidth) bad.push("页面横向溢出");
+    if (view.flow !== null) {
+      const st = LESSONS[view.map][view.lesson].flows[view.flow].steps[view.step];
+      if (!document.querySelector(".caption h3").textContent.includes(st.label)) bad.push("步骤文字没更新");
+      if (st.go && !document.querySelector(".arrow.now")) bad.push("当前箭头没画出来");
+      const c = document.querySelector(".ctl").getBoundingClientRect();
+      if (c.bottom > innerHeight) bad.push("翻步按钮在屏幕外");
+    }
+    return bad;
+  });
+  for (const p of plan) {
+    where = p.l;
+    await show(`/${p.m}/${p.l}`);
+    (await inspect()).forEach((b) => errors.add(`${p.l}：${b}`));
+    await page.screenshot({ path: path.join(out, `${p.l}.png`) });
+    for (let f = 0; f < p.flows.length; f++) {
+      for (let s = 0; s < p.flows[f]; s++) {
+        steps++;
+        await show(`/${p.m}/${p.l}/f${f}/${s}`);
+        (await inspect()).forEach((b) => errors.add(`${p.l} 流程 ${f} 第 ${s + 1} 步：${b}`));
+      }
+      await page.screenshot({ path: path.join(out, `${p.l}-f${f}.png`) });
+    }
+  }
+  await page.setViewport({ width: 390, height: 844 });
+  for (const p of plan) { await show(`/${p.m}/${p.l}`); if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.add(`${p.l}：手机宽度下横向溢出`); }
+  await browser.close();
+  [...errors].forEach((e) => console.error("[FAIL] " + e));
+  if (errors.size) process.exit(1);
+  console.log(`[PASS] 渲染检查：${plan.length} 课，${steps} 步`);
+})();
