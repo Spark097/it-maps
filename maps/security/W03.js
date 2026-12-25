@@ -76,6 +76,7 @@ defineLesson("security", "W03", {
 `,
   terms: { "会话 ID": "登录后发给浏览器的随机编号，代表你的身份。", "CSRF": "跨站请求伪造，别的网站借用你的登录状态发请求。", "SameSite": "Cookie 的标记，控制跨站请求带不带它。" },
   sources: [
+    ["Spring Security：Session Management（登录时更换会话编号）", "https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html"],
     ["OWASP：Cross-Site Request Forgery Prevention Cheat Sheet", "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"],
     ["Spring Security：Cross Site Request Forgery (CSRF)", "https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html"]
   ]

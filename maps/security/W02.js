@@ -14,7 +14,7 @@ defineLesson("security", "W02", {
     { name: "输出时转义，标签变成文字", hint: "在哪里显示，就在哪里处理", steps: [
       { at: "out, page", label: "场景：同样的备注", text: "接上一个流程，数据库里的内容不变，只改输出这一步。" },
       { go: "db>code", label: "取出备注", text: "还是那段带标签的文字。" },
-      { go: "code>out", label: "转义", text: "把 < 换成 &lt;，把 > 换成 &gt;。这是告诉浏览器：这是要显示的字，不是标签。" },
+      { go: "code>out", label: "转义", text: "把 < 换成 &lt;，> 换成 &gt;，& 和引号也要换。这是告诉浏览器：这是要显示的字，不是标签。" },
       { go: "out>page", label: "原样显示成文字", text: "客服看到的是一段奇怪的字，没有任何东西被执行。" }
     ] }
   ],

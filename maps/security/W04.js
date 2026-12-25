@@ -14,7 +14,7 @@ defineLesson("security", "W04", {
       { at: "page", label: "按钮确实看不见", text: "前端判断了角色，没有显示按钮。" },
       { go: "attacker>auth", label: "直接请求接口", text: "接口地址就写在前端的 JS 文件里，谁都看得到。不用页面，直接发请求就行。" },
       { go: "auth>code", label: "服务器没有查角色", text: "开发者以为按钮藏起来就够了。" },
-      { go: "auth>authz", label: "修：服务器上检查", text: "这一步是修法。每个接口都在服务器上检查角色，比如 @PreAuthorize(\"hasRole('ADMIN')\")。默认全部拒绝，再逐个放开。" }
+      { go: "auth>authz", label: "修：服务器上检查", text: "这一步是修法。每个接口都在服务器上检查角色，比如 @PreAuthorize(\"hasRole('ADMIN')\")，要先用 @EnableMethodSecurity 打开。默认全部拒绝，再逐个放开。" }
     ] }
   ],
   body: `
