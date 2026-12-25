@@ -79,7 +79,7 @@ function drawHome() {
   $("#app").className = "home";
   $("#app").replaceChildren(
     el("div", { className: "intro" }, el("h1", { textContent: "先看清东西在哪，再看它怎么动" }),
-      el("p", { textContent: "每张图画一个系统的内部结构。读右边的讲解，遇到播放按钮就点，左边的图会一步步演示。四张图都用同一套订单和库存的例子。" })),
+      el("p", { textContent: "每张图画一个系统的内部结构。读右边的讲解，遇到播放按钮就点，左边的图会一步步演示。各张图都用同一套订单和库存的例子。" })),
     el("div", { className: "cards" }, ...cards, hw));
 }
 
