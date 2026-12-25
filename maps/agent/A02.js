@@ -51,9 +51,17 @@ defineLesson("agent", "A02", {
 
 ## 第二步：缓存能省很多，但很容易弄坏
 
-服务商把处理过的开头存一会儿，下次开头一样就直接用。以 Claude 为例，大多数模型上，读缓存的价格是平时的 0.1 倍，第一次写入是 1.25 倍，默认存 5 分钟，每用一次重新计时。
+服务商把处理过的开头存一会儿，下次开头一样就直接用。以 Claude 为例（2026 年 12 月查的）：
 
-上面 20 轮的例子，用上缓存后，大约相当于只发了 11 万，省到五分之一。
+| | |
+| --- | --- |
+| 读缓存 | 平时价格的 0.1 倍；Opus 5.6、Sonnet 5.6 等新模型是 0.05 倍 |
+| 第一次写入 | 1.25 倍 |
+| 存多久 | 默认 5 分钟，每用一次重新计时 |
+
+**直接调 API 时，缓存要自己打开**：请求里加上 cache_control。开头太短也不会存，而且不报错。最短要多少因模型而异，从 512 到 4096 token。有没有用上，看返回的 usage 里 cache_read_input_tokens 是不是大于 0。
+
+上面 20 轮的例子，用上缓存后，按 0.1 倍算，大约相当于只发了 11 万，省到五分之一；按 0.05 倍算，不到 9 万。
 
 但它要求**从头开始一字不差**。顺序是工具清单、系统提示、对话。前面改一个字，后面全部作废。常见的弄坏方式：
 
@@ -82,14 +90,14 @@ defineLesson("agent", "A02", {
 | 少放 | 工具只返回需要的部分 | 要花心思设计工具 |
 | 压缩 | 用摘要换掉原文 | 会丢细节，丢了什么不知道 |
 | 写文件 | 重要的记在外面 | 要记得去读，还可能过期 |
-| 子 agent | 在另一份记录里干活 | 交代不清就会做偏 |
+| 子 agent | 在另一份记录里干活 | 交代不清就会做偏；它用掉的 token 照样收费 |
 
 ## 用到工作里
 
 用 Claude Code 时：
 
 - 换了一件不相干的事，就开新对话，不要接着旧的聊。
-- 必须遵守的要求写进 CLAUDE.md，不要只在对话里说一次。
+- 长期有效的要求写进 CLAUDE.md，不要只在对话里说一次。它在压缩之后会重新读入，但**只是说明，不是强制**。绝对不能违反的，用 hook 或权限设置来拦（A01、A04）。
 - 跑测试时只输出失败的部分，不要把全部日志贴进去。
 - 一件事改了三次还不对，与其继续纠正，不如把学到的写下来，开新对话重来。旧记录里全是错误的尝试，会带偏它。
 
@@ -103,7 +111,7 @@ defineLesson("agent", "A02", {
 
 **想一想：** 缓存能用上吗？怎么改？
 
-> 用不上。第一行每个人、每分钟都不同，后面的 2 万 token 就全部作废。把产品说明放最前面，用户名和时间放到最后的用户消息里。这样 1 万个人共用同一段开头，只有第一次是全价。
+> 用不上。第一行每个人、每分钟都不同，后面的 2 万 token 就全部作废。把产品说明放最前面，用户名和时间放到最后的用户消息里。这样 1 万个人共用同一段开头。第一次多付一点（1.25 倍），之后只要隔不到 5 分钟就有人来问，读的都是便宜的缓存。
 
 ### 练习 2
 
@@ -132,6 +140,7 @@ defineLesson("agent", "A02", {
   sources: [
     ["Claude Docs：Prompt caching（按工具、系统提示、消息的顺序匹配开头，默认 5 分钟）", "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"],
     ["Claude Docs：Optimizing for cost and intelligence（前面改动会让后面的缓存全部失效）", "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"],
+    ["Claude Code Docs：Memory（CLAUDE.md 是参考，不强制执行；压缩后会重新读入）", "https://code.claude.com/docs/en/memory"],
     ["Anthropic：Effective context engineering for AI agents（context rot、压缩、记笔记、子 agent）", "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"]
   ]
 });

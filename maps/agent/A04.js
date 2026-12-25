@@ -13,7 +13,7 @@ defineLesson("agent", "A04", {
     { name: "在动手之前拦住", hint: "由代码判断，不由模型判断", steps: [
       { at: "perm, run", label: "场景：同样的邮件", text: "接上一个流程，假设模型还是被骗了。看怎样让它骗到了也做不成。" },
       { go: "loop>perm", label: "先过权限检查", text: "每个工具请求都先到这里。规则写在代码里，邮件里写什么都改不了它。" },
-      { go: "perm>run", label: "只读的，放行", text: "读邮件、查资料，不用问。" },
+      { go: "perm>run", label: "数据出不去的，放行", text: "读邮件、查内部资料，不用问。打开网页不算在内：网址里可以夹带数据，只能去名单里的网站。" },
       { go: "perm>user", label: "往外发的，问人", text: "把收件人和内容显示给你看。你一眼就能看出不对。" },
       { at: "perm, biz", label: "危险的，根本不给", text: "总结邮件用不到客户名单，这个任务就不给它查名单的工具。没有的东西，骗到了也没用。" }
     ] }
@@ -59,13 +59,13 @@ W01 里，用户的输入和 SQL 混在一段文字里，数据库分不清。�
  ③ 能往外发（发邮件、发请求、提交代码）
 ~~~
 
-三样都有，一封邮件就够了。**拿掉任何一样**，这条路就断了。设计一个 agent 时，先看这三样是不是都给了。
+三样都有，一封邮件就够了。**拿掉任何一样**，偷数据这条路就断了。但它还可能被骗去删东西、退款，那要靠第三步的权限来拦。设计一个 agent 时，先看这三样是不是都给了。
 
 往外发的路比想象的多：打开一个带参数的网址、在公开的 issue 下面留言、写进别人看得到的文档，都算。
 
 **想一想：** 把权限改成每一步都问你，是不是最安全？
 
-> 不是。问得太多，你很快就会不看内容一直点「允许」，等于没有检查。把安全的（只读、能撤销）直接放行，只在真正危险的时候问，并且把具体内容显示出来，你才会认真看。
+> 不是。问得太多，你很快就会不看内容一直点「允许」，等于没有检查。把安全的（数据出不去，或者能撤销）直接放行，只在真正危险的时候问，并且把具体内容显示出来，你才会认真看。
 
 ## 第三步：权限写在哪
 
@@ -126,6 +126,7 @@ W01 里，用户的输入和 SQL 混在一段文字里，数据库分不清。�
   terms: { "提示注入": "别人写的内容里夹着指令，被模型当成你的要求执行。", "最小权限": "只给完成任务必需的能力。", "隔离环境": "限定能动哪些文件、能连哪些网站的运行环境。也叫沙箱。" },
   sources: [
     ["OWASP：LLM Prompt Injection Prevention Cheat Sheet", "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"],
+    ["Simon Willison：The lethal trifecta（三种能力凑在一起的说法）", "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"],
     ["OWASP GenAI：Prompt Injection（没有哪种办法能完全消除，减少权限最有效）", "https://genai.owasp.org/glossary/prompt-injection/"],
     ["OWASP GenAI：LLM03:2026 Excessive Agency（功能、权限、自主程度过多）", "https://genai.owasp.org/llm2026/llm032026-excessive-agency/"]
   ]

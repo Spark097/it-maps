@@ -35,45 +35,78 @@ defineLesson("agent", "A01", {
 
 [[flow:0]]
 
-一次叫一**轮**：发给模型，模型回答，程序照着做。模型每次的回答只有两种：
+一次叫一**轮**：发给模型，模型回答，程序照着做。模型停下来的原因，常见的有三类：
 
-| 模型的回答 | 程序做什么 |
+| 模型停下来，是因为 | 程序做什么 |
 | --- | --- |
 | 我要用某个工具，参数是这些 | 执行，把结果放进记录，再来一轮 |
-| 这是答案 | 停 |
+| 答完了 | 停，把答案给你 |
+| 出了别的情况，比如太长被截断、拒绝回答 | 不能当成答案，要单独处理 |
 
-在 Claude 的 API 里，前一种的标记是 stop_reason 为 tool_use。
+在 Claude 的 API 里，看 stop_reason：第一类是 tool_use，第二类是 end_turn，其余都算第三类。
+
+有个例外：网页搜索这类工具可以由服务商那边执行，不经过你的程序。这一课只讲你自己写的工具。
 
 ## 第二步：写成代码
 
-去掉所有装饰，一个 agent 的核心就是这几行（TypeScript）：
+去掉所有装饰，一个 agent 的核心就是这几行（TypeScript，数据格式照 Claude 的 API）：
 
 ~~~
-const messages = [{ role: "user", content: "A100 还有多少？" }];
+const messages: any[] = [{ role: "user", content: "A100 还有多少？" }];
+let answer: string | null = null;
 
-for (let round = 1; round <= 10; round++) {      // 上限 10 轮
-  const r = await callModel(messages);           // 每次发全部记录
-  messages.push({ role: "assistant", content: r });
-  if (r.stop !== "tool_use") break;              // 不要工具了，结束
+// 上限 10 轮
+for (let round = 1; round <= 10; round++) {
+  // 每次发全部记录
+  const r = await callModel(messages);
+  messages.push({ role: "assistant", content: r.content });
 
-  let result, isError = false;
-  try { result = tools[r.tool.name](r.tool.input); }
-  catch (e) { result = e.message; isError = true; }   // 报错也送回去
+  if (r.stop_reason === "end_turn") {
+    answer = textOf(r);
+    break;
+  }
+  if (r.stop_reason !== "tool_use") {
+    throw new Error("没答完就停了：" + r.stop_reason);
+  }
 
-  messages.push({ role: "user",
-    content: { tool_use_id: r.tool.id, result, isError } });
+  const results: any[] = [];
+  // 一轮可能要好几个工具
+  for (const call of r.content) {
+    if (call.type !== "tool_use") continue;
+    const out: any = { type: "tool_result", tool_use_id: call.id };
+    try {
+      out.content = await tools[call.name](call.input);
+    } catch (e: any) {
+      // 报错也送回去
+      out.content = e.message;
+      out.is_error = true;
+    }
+    results.push(out);
+  }
+  // 所有结果放在同一条里
+  messages.push({ role: "user", content: results });
+}
+if (answer === null) {
+  throw new Error("转满 10 轮还没答完，停下来问人");
 }
 ~~~
+
+callModel 负责发请求，textOf 从回答里取出文字，tools 是「名字 → 函数」的对照表，这三样要你自己写。
 
 实际跑的输出（为了每次结果一样，模型换成了照剧本回答的假模型，Node 22）：
 
 ~~~
 第 1 轮，发出 1 条记录 → tool_use {"item":"a100"}
-   工具结果： 没有商品 a100。编号是大写字母加数字，例如 A100 （出错）
+   工具结果：没有商品 a100。编号是大写字母加数字，例如 A100（出错）
 第 2 轮，发出 3 条记录 → tool_use {"item":"A100"}
-   工具结果： qty = 10
+   工具结果：qty = 10
 第 3 轮，发出 5 条记录 → end_turn A100 还有 10 件。
 ~~~
+
+有两处很容易写错：
+
+- **漏掉调用工具前的 await。** 读文件、查库都是异步的。漏了它，模型收到的是一个空对象；工具报错时 catch 也接不住，整个程序退出。
+- **把「不是 tool_use」都当成答完了。** 输出太长被截断，也会停。那时手里只有半句话。
 
 pi、Claude Code 这类工具，中心都是这样一个循环。多出来的代码大多在处理别的事：记录太长怎么办（A02）、工具怎么写（A03）、哪些不能让它做（A04）、资料太多怎么找（A05）。
 
@@ -138,11 +171,14 @@ catch (e) { throw e; }          // 整个程序退出
 - 模型只输出文字，动手的是你的程序。
 - agent = 循环 + 工具 + 对话记录。
 - 报错也要送回给模型。
+- 只有 end_turn 才算答完。
 - 轮数和花费的上限写在代码里。
 `,
   terms: { "轮": "发一次给模型，得到一次回答。", "工具调用": "模型输出的一段固定格式的文字，说明想用哪个工具、参数是什么。", "对话记录": "这次对话里的所有内容，每一轮都要重新发给模型。也叫上下文。" },
   sources: [
     ["Claude Docs：How tool use works（客户端工具由你的程序执行，stop_reason 为 tool_use 时继续循环）", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"],
+    ["Claude Docs：Handling stop reasons（停下来的各种原因）", "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"],
+    ["Claude Docs：Handle tool calls（每个请求都要有结果，放在同一条消息里）", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"],
     ["Claude Docs：Build a tool-using agent（TypeScript 教程）", "https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent"]
   ]
 });
