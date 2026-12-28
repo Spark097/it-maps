@@ -1,8 +1,8 @@
 # 待办
 
-55 课已写完。前 40 课做过事实核查（2026-12-25）；2026-12-28 新增的 15 课见下面。每课有 3 道练习。以后只在学习中发现看不懂的地方时修改。
+56 课已写完。前 40 课做过事实核查（2026-12-25）；2026-12-28 新增的 16 课见下面。每课有 3 道练习。以后只在学习中发现看不懂的地方时修改。
 
-考虑过但不做（2026-12-28 补了其中的 HTTP 连接开销、TIME_WAIT、四层与七层负载均衡和 DNS，作为 Y06、Y08、P05 放进现有的图里，网络仍不单独成图）：可见性、死锁（硬件底图 L09、L09a、L11 和 S03 已有）；网络、Nginx 单独成图（L08、L08b、Y01、W05、P01、P04 已有）；大 Key、Docker 端口、文件描述符耗尽（碰到再补）；共识算法；软件设计与重构（不适合这种图）。
+考虑过但不做（2026-12-28 补了其中的 HTTP 连接开销、TIME_WAIT、四层与七层负载均衡和 DNS，作为 Y06、Y08、P05 放进现有的图里，网络仍不单独成图）：可见性、死锁（硬件底图 L09、L09a、L11 和 S03 已有）；网络、Nginx 单独成图（L08、L08b、Y01、W05、P01、P04 已有）；大 Key、Docker 端口（碰到再补）；容器的 CPU 限流（要看生产环境用不用容器）；共识算法；软件设计与重构（不适合这种图）。
 
 ## 核查时改掉的
 
@@ -59,6 +59,7 @@
 - Y08（后补）：把本机端口限制成 100 个、tcp_tw_reuse 设 0，Java 短连接第 101 次报 Cannot assign requested address；复用一条连接 1000 次成功；tcp_tw_reuse 设 1 时 0.3 秒内仍是第 101 次失败。做完已恢复默认设置。
 - P05（后补）：真的 Nginx 1.24 转给一个回显请求信息的后端。默认配置 1000 个请求约 1000 条后端连接、后端看到的来源是 Nginx；加 X-Forwarded-For 后能拿到原始 IP；upstream keepalive 加 HTTP/1.1 后只用 1 条连接。DNS 部分没有实测。
 - C05（后补）：Redis 7 锁（SET NX PX 1000）+ PostgreSQL 16，应用 1 拿锁后用 SIGSTOP 暂停整个进程 2 秒模拟 Full GC。普通锁、先比对再删、看门狗（每 0.3 秒续期）三种最后库存都是旧值 10；带 INCR 编号、UPDATE … WHERE fence < 编号时，旧编号影响 0 行，库存保持 8。没有用真的 Redisson，看门狗是自己写的线程。
+- P06（后补）：JDK 21 只开不关文件：软硬上限都 256 时第 253 个失败，只设软上限 256（硬上限 20000）时第 19997 个才失败，加 -XX:-MaxFDLimit 又回到 253；满了以后连网络类库都加载失败。删掉一个开着的 500MB 文件 df 不变，清空 /proc/PID/fd/N 后空间回来。200 个 inode 的 tmpfs 剩 50M 时第 200 个文件写不进。
 
 只是计算或举例、没有实测的：Y06 的 RTT 和来回次数、S06 的线程与令牌桶数字、R03 的全部数字。Y06 本想用 JDK HttpServer 测复用连接，结果受 40 毫秒延迟确认干扰，没有采用。
 
@@ -75,5 +76,6 @@
 - [ ] D08 里 Oracle 的执行计划是示意，access 和 filter 同时出现的写法没有在 Oracle 上看过。D10 的「Oracle 的 SERIALIZABLE 挡不住写偏斜」没有在 Oracle 上测，按文档的规则推出。
 - [ ] 2026-12-28 新课里，以下依据链接没有打开核对：Oracle DBMS_XPLAN 与 Reading Execution Plans、Data Guard、PostgreSQL 的 B-Tree 与 monitoring 页、RocksDB Wiki、RFC 9562 / 9106 / 7519 / 7009 / 9700 / 9000 / 8446、HPBN、Java HttpClient、Nginx proxy_next_upstream、Idempotency-Key 草案、Resilience4j 的 Bulkhead 与 RateLimiter、AWS load shedding、Tomcat、Spring Security、OWASP JWT 与 Session、Caffeine、Cassandra、Redis Cluster、Karger 论文、MySQL 隔离级别。已核对的：Redis eviction、OWASP 密码存储、PostgreSQL synchronous_commit、Oracle 并发一致性与 ORA-08177、RFC 9113、RFC 6585 / MDN 429、Resilience4j CircuitBreaker、Brewer 2012。
 - [ ] C04、W08、Y06、S06、C05 的 Java 代码片段没有实际运行。
+- [ ] P06 的五条依据链接没有打开核对，练习里的 Java 代码没有运行。
 - [ ] C05 的四条依据链接（Kleppmann、Redis 分布式锁、Redisson、INCR）没有打开核对。
 - [ ] 其余没跑的旧练习，答案是照课文推出来的，没有逐题找出处。
