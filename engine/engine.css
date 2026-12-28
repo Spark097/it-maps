@@ -1,11 +1,11 @@
-:root { --ink:#1c2430; --soft:#5b6675; --line:#d5dae1; --bg:#f5f6f8; --now:#c2410c; --link:#1d4f91; color-scheme: light; }
+:root { --top-h:52px; --tabs-h:42px; --ink:#1c2430; --soft:#5b6675; --line:#d5dae1; --bg:#f5f6f8; --now:#c2410c; --link:#1d4f91; color-scheme: light; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; color: var(--ink); background: var(--bg); }
 a { color: var(--link); }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 #missing { background: #fde8e8; color: #8f1d1d; padding: 8px 20px; }
-#top { display: flex; gap: 28px; align-items: center; padding: 0 24px; height: 52px; background: #fff; border-bottom: 1px solid var(--line); }
+#top { position: sticky; top: 0; z-index: 10; display: flex; gap: 28px; align-items: center; padding: 0 24px; height: var(--top-h); background: #fff; border-bottom: 1px solid var(--line); }
 #top .brand { font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
 #top nav { display: flex; gap: 4px; overflow-x: auto; }
 #top nav a { padding: 5px 12px; border-radius: 6px; text-decoration: none; color: var(--soft); white-space: nowrap; }
@@ -24,17 +24,18 @@ button { font: inherit; cursor: pointer; }
 .card li a { display: block; padding: 4px 0; text-decoration: none; }
 .card li a:hover { text-decoration: underline; }
 
-.lessons { display: flex; gap: 4px; padding: 8px 24px; background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.lessons { position: sticky; top: var(--top-h); z-index: 9; display: flex; align-items: center; gap: 4px; height: var(--tabs-h); padding: 0 24px; background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .lessons a { padding: 4px 12px; border-radius: 6px; text-decoration: none; color: var(--ink); white-space: nowrap; font-size: 15px; }
 .lessons a[aria-current] { background: var(--ink); color: #fff; }
 .lessons a[aria-current] .no { color: #cbd3de; }
 .cols { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(360px, 1fr); }
-.stage { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 16px 20px; border-right: 1px solid var(--line); }
+.stage { position: sticky; top: calc(var(--top-h) + var(--tabs-h)); align-self: start; height: calc(100vh - var(--top-h) - var(--tabs-h)); overflow-y: auto; padding: 16px 20px; border-right: 1px solid var(--line); }
 #map { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
 .text { background: #fff; padding: 28px 34px 80px; min-width: 0; overflow-wrap: anywhere; }
 .text > * { max-width: 660px; }
 .text h1 { font-size: 25px; line-height: 1.4; margin-bottom: 14px; }
 .text h2 { font-size: 19px; margin: 34px 0 10px; }
+.text h2, .text h3 { scroll-margin-top: calc(var(--top-h) + var(--tabs-h) + 12px); }
 .text h3 { font-size: 16px; margin: 22px 0 6px; }
 .text p, .text ul, .text ol { margin-bottom: 14px; }
 .text ul, .text ol { padding-left: 24px; }
@@ -90,9 +91,9 @@ dt { font-weight: 600; } dd { margin-bottom: 10px; color: #3c4757; }
 .strip [aria-current] { background: #ffe9d8; color: #9a3412; font-weight: 600; }
 
 @media (max-width: 900px) {
-  #top { padding: 0 14px; gap: 14px; } .lessons { padding: 8px 14px; }
+  #top { padding: 0 14px; gap: 14px; } .lessons { padding: 0 14px; }
   .cols { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: auto; max-height: 72vh; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+  .stage { height: auto; max-height: 60vh; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
   .text { padding: 22px 18px 60px; }
   .strip { display: none; } .caption { min-height: 0; font-size: 15px; } .flows span { display: block; margin: 0; }
   .ctl span { display: none; } .ctl button:last-child { margin-left: auto; }
