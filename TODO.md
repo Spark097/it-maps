@@ -1,8 +1,8 @@
 # 待办
 
-40 课已写完，做过事实核查（2026-12-25），每课有 3 道练习。以后只在学习中发现看不懂的地方时修改。
+52 课已写完。前 40 课做过事实核查（2026-12-25）；2026-12-28 新增的 12 课见下面。每课有 3 道练习。以后只在学习中发现看不懂的地方时修改。
 
-考虑过但不做：可见性、死锁（硬件底图 L09、L09a、L11 和 S03 已有）；网络、Nginx 单独成图（L08、L08b、Y01、W05、P01、P04 已有）；大 Key、TIME_WAIT、Docker 端口、文件描述符耗尽（碰到再补）；共识算法；软件设计与重构（不适合这种图）。
+考虑过但不做（2026-12-28 补了其中的 HTTP 连接开销，作为 Y06 放在数据同步图里，仍不单独成图）：可见性、死锁（硬件底图 L09、L09a、L11 和 S03 已有）；网络、Nginx 单独成图（L08、L08b、Y01、W05、P01、P04 已有）；大 Key、TIME_WAIT、Docker 端口、文件描述符耗尽（碰到再补）；共识算法；软件设计与重构（不适合这种图）。
 
 ## 核查时改掉的
 
@@ -43,6 +43,22 @@
 - Y01、S01 没打开过的依据链接都打开核对过。
 - 旧练习重读一遍。D05 练习 1 和 3、Y02 练习 1、Y04 练习 2、W01 练习 1 和 2、S02 练习 1 和 3、S04 练习 1 实际跑过，和答案一致。
 
+## 2026-12-28 新增 12 课
+
+对照一份后端知识清单补缺：D08 联合索引与执行计划、D09 B 树与 LSM、D10 隔离级别与写偏斜、C04 淘汰策略、W08 密码存储、W09 Session 与 JWT、Y06 HTTP 连接开销、Y07 方法与状态码、S06 限流与熔断，新图「多副本与分片」R01 复制延迟、R02 分片与一致性哈希、R03 网络断开时。
+
+环境同上：PostgreSQL 16、Redis 7、JDK 21，单核 Xeon 2.6GHz。实际跑过的：
+
+- D08：100 万行订单，三种索引的块数 173 / 10 / 4，只按日期查走全表 8334 块，ORDER BY 倒读 13 块。
+- D09：300 万行，顺序 bigint 4.4 秒 / 64MB，随机 bigint 10.5 秒 / 78MB，UUID 15.2 秒 / 121MB。
+- D10：预留库存的写偏斜，READ COMMITTED、REPEATABLE READ 都是 12，SERIALIZABLE 一个报 40001。
+- C04：20MB 上限，noeviction 与 volatile-lru（key 无过期）都报 OOM；LRU 剩 850、LFU 剩 1998。
+- W08：SHA-256（Python）每秒 160 万次，bcrypt cost 10 / 12 为 67 / 267 毫秒，Argon2id 19MiB 2 轮 30 毫秒。
+- R01：本机一主一从流复制，synchronous_commit 四种设置各写后立即读 1000 次，两遍。
+- R02：10 万个键模拟取模与哈希环（MD5 取前 4 字节）。
+
+只是计算或举例、没有实测的：Y06 的 RTT 和来回次数、S06 的线程与令牌桶数字、R03 的全部数字。Y06 本想用 JDK HttpServer 测复用连接，结果受 40 毫秒延迟确认干扰，没有采用。
+
 ## 还没核实的
 
 - [ ] A01 的循环是用假模型跑的，没有连真的模型。
@@ -53,4 +69,7 @@
 - [ ] S01–S04 没有在 Spring 6 上跑过。
 - [ ] P01 的 Kubernetes 配置没有实际运行，依据官方文档。P02 的排查过程和数字是举例。
 - [ ] J02 的 MAT、W05 的 JSSE 和 keytool、W06 的 RFC 6749 第 4.4 节，这几条依据链接没有核对到对应的段落。
+- [ ] D08 里 Oracle 的执行计划是示意，access 和 filter 同时出现的写法没有在 Oracle 上看过。D10 的「Oracle 的 SERIALIZABLE 挡不住写偏斜」没有在 Oracle 上测，按文档的规则推出。
+- [ ] 2026-12-28 新课里，以下依据链接没有打开核对：Oracle DBMS_XPLAN 与 Reading Execution Plans、Data Guard、PostgreSQL 的 B-Tree 与 monitoring 页、RocksDB Wiki、RFC 9562 / 9106 / 7519 / 7009 / 9700 / 9000 / 8446、HPBN、Java HttpClient、Nginx proxy_next_upstream、Idempotency-Key 草案、Resilience4j 的 Bulkhead 与 RateLimiter、AWS load shedding、Tomcat、Spring Security、OWASP JWT 与 Session、Caffeine、Cassandra、Redis Cluster、Karger 论文、MySQL 隔离级别。已核对的：Redis eviction、OWASP 密码存储、PostgreSQL synchronous_commit、Oracle 并发一致性与 ORA-08177、RFC 9113、RFC 6585 / MDN 429、Resilience4j CircuitBreaker、Brewer 2012。
+- [ ] C04、W08、Y06、S06 的 Java 代码片段没有实际运行。
 - [ ] 其余没跑的旧练习，答案是照课文推出来的，没有逐题找出处。
