@@ -1,6 +1,7 @@
 defineMap("database", {
   title: "Oracle 数据库内部", width: 1200, height: 640,
   zones: [
+    { x: 240, y: 8, w: 600, h: 132, title: "服务进程：每个会话一个，PGA 归它私有" },
     { x: 240, y: 165, w: 930, h: 130, title: "共享内存 SGA：所有会话共用" },
     { x: 240, y: 325, w: 930, h: 100, title: "后台进程：负责写磁盘" },
     { x: 240, y: 470, w: 930, h: 140, title: "磁盘" }
